@@ -9,10 +9,11 @@ import {
   SECURITY_EVENT_CONTENT_TYPE,
   SECURITY_EVENTS,
 } from '@ismou-workspace/contracts';
-import { NOTE_OPERATIONS } from '@ismou-workspace/notes-contracts';
+import { NOTE_OPERATIONS, NOTE_TYPE_ID } from '@ismou-workspace/notes-contracts';
 import {
   type Label,
   NOTES_API_PATHS,
+  NOTES_TOPICS,
   type NoteOrganization,
   type NotePlace,
 } from '@ismou-workspace/notes-contracts/api';
@@ -28,10 +29,24 @@ import {
   createNotesTest,
   GRACE,
   json,
+  type NotesTest,
   PROVIDED_NOTES,
   providedNote,
   providedOperation,
 } from './support/notes-test-app';
+
+/**
+ * The accounts whose arrangement the app reported changed (live updates), sorted, since the
+ * last call (reports of the same change, close together, go as one).
+ */
+async function organizationChanges(test: NotesTest): Promise<string[]> {
+  const changes = await test.core.changes();
+  test.core.state.changeReports.length = 0;
+  const accounts = changes.flatMap((change) =>
+    change.kind === 'topic' && change.topic === NOTES_TOPICS.organization ? [change.accountId] : [],
+  );
+  return [...new Set(accounts)].sort();
+}
 
 describe('how each account arranges notes', () => {
   it('pins, archives and labels notes, each account its own way', async () => {
@@ -63,6 +78,8 @@ describe('how each account arranges notes', () => {
     expect(
       await json<NoteOrganization>(test.send(grace, 'GET', NOTES_API_PATHS.organization)),
     ).toEqual({ labels: [], places: [] });
+    // Ada's pages read her arrangement again; Grace's refusal changed nothing.
+    expect(await organizationChanges(test)).toEqual([ADA]);
 
     await test.send(ada, 'PUT', NOTES_API_PATHS.place, {
       ...member,
@@ -99,6 +116,25 @@ describe('how each account arranges notes', () => {
     ).toEqual({ id: label.id, name: 'Office', color: 'violet' });
     expect((await test.send(test.signIn(GRACE), 'DELETE', path)).status).toBe(404);
     expect((await test.send({}, 'GET', NOTES_API_PATHS.organization)).status).toBe(401);
+    expect(await organizationChanges(test)).toEqual([ADA]);
+    await test.send(ada, 'DELETE', path);
+    expect(await organizationChanges(test)).toEqual([ADA]);
+  });
+
+  it('tells whoever arranged a note gone for good', async () => {
+    const test = createNotesTest();
+    const note = await test.createNote(ADA, { title: 'Shared' });
+    const member = { ownerId: ADA, noteId: note.id };
+    const grace = test.signIn(GRACE);
+    const label = await json<Label>(
+      test.send(grace, 'POST', NOTES_API_PATHS.labels, { name: 'Later', color: 'green' }),
+    );
+    await test.send(grace, 'PUT', NOTES_API_PATHS.place, { ...member, labelIds: [label.id] });
+    await test.send(test.signIn(ADA), 'PUT', NOTES_API_PATHS.place, { ...member, pinned: true });
+    expect(await organizationChanges(test)).toEqual([ADA, GRACE].sort());
+
+    await test.provider('DELETE', providedNote(note.id), { ownerId: ADA });
+    expect(await organizationChanges(test)).toEqual([ADA, GRACE].sort());
   });
 });
 
@@ -123,6 +159,20 @@ describe('maintenance', () => {
       test.provider('GET', `${PROVIDED_NOTES}?trashed=true`),
     );
     expect(trash.entities.map((entity) => entity.id)).toEqual([recent.id]);
+    // The trash's pages read it again (live updates).
+    const deleted = (await test.core.changes()).filter(
+      (change) => change.kind === 'entity' && change.change === 'deleted',
+    );
+    expect(deleted).toEqual([
+      {
+        kind: 'entity',
+        type: NOTE_TYPE_ID,
+        ownerId: ADA,
+        id: old.id,
+        change: 'deleted',
+        ancestors: [],
+      },
+    ]);
   });
 
   it('drops the images nothing shows any more', async () => {
@@ -181,6 +231,7 @@ describe('account deletion', () => {
       noteId: adas.id,
       pinned: true,
     });
+    expect(await organizationChanges(test)).toEqual([ADA, GRACE].sort());
 
     const notice = async () =>
       test.app.request(APP_PROTOCOL_PATHS.events, {
@@ -205,6 +256,8 @@ describe('account deletion', () => {
         test.send(test.signIn(ADA), 'GET', NOTES_API_PATHS.organization),
       ),
     ).toEqual({ labels: [], places: [] });
+    // Grace's pin of Ada's note is gone: her pages read her arrangement again.
+    expect(await organizationChanges(test)).toEqual([GRACE]);
   });
 });
 

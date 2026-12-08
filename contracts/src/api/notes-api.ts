@@ -1,4 +1,4 @@
-import { EntityPointerSchema } from '@ismou-workspace/contracts';
+import { EntityPointerSchema, type LiveTopic } from '@ismou-workspace/contracts';
 import { z } from 'zod';
 import { NoteColorSchema } from '../note.type.ts';
 
@@ -23,6 +23,15 @@ export const NOTES_API_PATHS = {
    */
   collaboration: '/api/collaboration',
 } as const;
+
+/**
+ * The topics of the app's own data (live updates): its server reports them when that data
+ * changes, and they root the query keys of that data in its web client.
+ */
+export const NOTES_TOPICS = {
+  /** An account's labels and its notes' places (`NoteOrganization`). */
+  organization: 'organization',
+} as const satisfies Record<string, LiveTopic>;
 
 /** The web client's page of one note. */
 export const NOTE_PAGE_PATH = '/notes/:ownerId/:noteId';

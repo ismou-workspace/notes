@@ -122,6 +122,10 @@ describe('live editing', () => {
     expect(await ada.outcome).toEqual({ scope: 'read-write' });
     await synced(ada.provider);
     expect(JSON.stringify(readContent(ada.document))).toContain('Hello');
+    // Opening it changes nothing: no save is reported.
+    expect(await test.core.changes()).toEqual([
+      expect.objectContaining({ id: note.id, change: 'created' }),
+    ]);
 
     writeContent(
       ada.document,
@@ -136,6 +140,15 @@ describe('live editing', () => {
     });
     const read = await json<ProviderEntity>(test.provider('GET', providedNote(note.id)));
     expect(read.data).toMatchObject({ excerpt: 'Written live', updatedBy: ADA });
+    // Its lists read it again (live updates).
+    expect(await test.core.changes()).toContainEqual({
+      kind: 'entity',
+      type: NOTE_TYPE_ID,
+      ownerId: ADA,
+      id: note.id,
+      change: 'updated',
+      ancestors: [],
+    });
   });
 
   it('shows changes made through the API to the editors at once', async () => {

@@ -69,9 +69,8 @@ export function createNotesApp({
   fetch,
   saveDelayMs,
 }: NotesAppOptions) {
-  const organizationService = createOrganizationService(database);
-  // The platform takes the providers, while the notes take the platform's storage and
-  // activity: the providers reach the service once requests come in.
+  // The platform takes the providers, while the notes take the platform's storage, activity and
+  // changes: the providers reach the service once requests come in.
   const platform = createPlatform({
     database,
     config: notesPlatformConfig(config, fetch),
@@ -87,6 +86,7 @@ export function createNotesApp({
       organizationService.deleteForAccount(accountId);
     },
   });
+  const organizationService = createOrganizationService({ database, changes: platform.changes });
   const collaboration = createCollaborationServer({
     noteService: () => noteService,
     checkAccess: createNoteAccess({ appId: notesManifest.id, platform }),
@@ -97,6 +97,7 @@ export function createNotesApp({
     notes: createNoteRepository(database),
     storage: storage ?? platform.storage,
     activity: activity ?? platform.activity,
+    changes: platform.changes,
     documents: () => collaboration.documents,
     onNoteGone: (member) => organizationService.forgetNote(member),
   });

@@ -6,6 +6,7 @@ import {
 } from '@ismou-workspace/app-react';
 import {
   NOTE_OPERATIONS,
+  NOTE_TYPE_ID,
   type NoteContent,
   NoteVersionListSchema,
   NoteVersionSchema,
@@ -39,7 +40,7 @@ function HistoryBody({ note, onClose }: { note: NoteEntity; onClose: () => void 
   const t = messages.history;
   const target = entityTarget(note);
   const versions = useQuery({
-    queryKey: ['note-versions', note.ownerId, note.id],
+    queryKey: ['entities', NOTE_TYPE_ID, NOTE_OPERATIONS.versions, note.ownerId, note.id],
     queryFn: () =>
       callEntityOperationJson(target, NOTE_OPERATIONS.versions, NoteVersionListSchema, {
         method: 'GET',
@@ -49,7 +50,7 @@ function HistoryBody({ note, onClose }: { note: NoteEntity; onClose: () => void 
   const [picked, setPicked] = useState<string>();
   const shownId = picked ?? list[0]?.id;
   const version = useQuery({
-    queryKey: ['note-version', note.ownerId, note.id, shownId],
+    queryKey: ['entities', NOTE_TYPE_ID, NOTE_OPERATIONS.version, note.ownerId, note.id, shownId],
     enabled: shownId !== undefined,
     queryFn: ({ signal }) =>
       fetchJson(

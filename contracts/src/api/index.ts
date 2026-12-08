@@ -20,6 +20,7 @@ export {
   LabelSchema,
   NOTE_PAGE_PATH,
   NOTES_API_PATHS,
+  NOTES_TOPICS,
   type NoteMember,
   NoteMemberSchema,
   type NoteOrganization,

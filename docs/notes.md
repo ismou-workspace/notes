@@ -40,6 +40,16 @@ The core reaches the notes as their provider (`/.well-known/ismou/…`): list (`
 
 The app's own API, for its web client: `GET /api/organization` (labels and places), `POST /api/labels`, `PATCH`/`DELETE /api/labels/:labelId`, `PUT /api/places` (pin, archive, label a note).
 
+## Live updates
+
+Pages refresh by themselves when what they show changes elsewhere (see the platform's [Live updates](https://github.com/ismou-workspace/sdk/blob/main/docs/architecture/live-updates.md)). Writes through the core report themselves; Notes reports the rest:
+
+- `notes.note` `updated` when live editing saves a changed text (its title, excerpt and preview in lists), once per save;
+- `notes.note` `deleted` for each note the maintenance deletes from the trash;
+- the topic `organization` (`NOTES_TOPICS`, the root of the web client's organization query) for each account whose labels or places change: its own routes, and the places a note deleted for good takes with it.
+
+The history's queries are the note's (`['entities', 'notes.note', 'versions' | 'version', …]`).
+
 ## Maintenance
 
 Every six hours: notes in the trash for 30 days are deleted, and pictures no note nor version shows any more for a week are dropped. An account deleted takes its notes, pictures, labels and places with it.

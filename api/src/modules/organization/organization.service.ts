@@ -1,10 +1,12 @@
-import type {
-  Label,
-  LabelFields,
-  NoteMember,
-  NoteOrganization,
-  NotePlace,
-  NotePlaceInput,
+import type { CoreChangesClient } from '@ismou-workspace/app-server';
+import {
+  type Label,
+  type LabelFields,
+  NOTES_TOPICS,
+  type NoteMember,
+  type NoteOrganization,
+  type NotePlace,
+  type NotePlaceInput,
 } from '@ismou-workspace/notes-contracts/api';
 import { and, asc, eq, inArray } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
@@ -16,11 +18,23 @@ const labelNotFound = () => new HTTPException(404, { message: 'Label not found.'
 /** Labels an account may have. */
 export const LABELS_MAX = 200;
 
+export interface OrganizationServiceOptions {
+  database: NotesDatabase;
+  /**
+   * Reports to the core whose arrangement changed (the `organization` topic), for live updates
+   * (fire and forget).
+   */
+  changes?: Pick<CoreChangesClient, 'topic'>;
+}
+
 /**
  * How each account arranges notes: its labels, and the notes it pinned, archived or labelled.
  * Each account's own: arranging a shared note changes nothing for the others.
  */
-export function createOrganizationService(database: NotesDatabase) {
+export function createOrganizationService({ database, changes }: OrganizationServiceOptions) {
+  /** The account's arrangement changed: its pages read it again. */
+  const changed = (accountId: string) => void changes?.topic(accountId, NOTES_TOPICS.organization);
+
   const toLabel = ({ id, name, color }: typeof labels.$inferSelect): Label => ({ id, name, color });
 
   function labelIdsOf(accountId: string): Set<string> {
@@ -118,13 +132,13 @@ export function createOrganizationService(database: NotesDatabase) {
       if (labelIdsOf(accountId).size >= LABELS_MAX) {
         throw new HTTPException(409, { message: `An account has at most ${LABELS_MAX} labels.` });
       }
-      return toLabel(
-        database
-          .insert(labels)
-          .values({ ...fields, accountId, createdAt: new Date() })
-          .returning()
-          .get(),
-      );
+      const row = database
+        .insert(labels)
+        .values({ ...fields, accountId, createdAt: new Date() })
+        .returning()
+        .get();
+      changed(accountId);
+      return toLabel(row);
     },
 
     updateLabel(accountId: string, labelId: string, fields: LabelFields): Label {
@@ -135,6 +149,7 @@ export function createOrganizationService(database: NotesDatabase) {
         .returning()
         .get();
       if (!row) throw labelNotFound();
+      changed(accountId);
       return toLabel(row);
     },
 
@@ -146,6 +161,7 @@ export function createOrganizationService(database: NotesDatabase) {
         .returning({ id: labels.id })
         .get();
       if (!row) throw labelNotFound();
+      changed(accountId);
     },
 
     /** Pins, archives or labels a note for the account: what the input leaves out stays. */
@@ -198,19 +214,36 @@ export function createOrganizationService(database: NotesDatabase) {
           }
         }
       });
+      changed(accountId);
       return next;
     },
 
     /** The note is gone: nobody keeps it anywhere any more. */
     forgetNote({ ownerId, noteId }: NoteMember): void {
-      database
+      const placed = database
         .delete(notePlaces)
         .where(and(eq(notePlaces.ownerId, ownerId), eq(notePlaces.noteId, noteId)))
-        .run();
-      database
+        .returning({ accountId: notePlaces.accountId })
+        .all();
+      const labelled = database
         .delete(notePlaceLabels)
         .where(and(eq(notePlaceLabels.ownerId, ownerId), eq(notePlaceLabels.noteId, noteId)))
-        .run();
+        .returning({ labelId: notePlaceLabels.labelId })
+        .all();
+      const labelOwners = labelled.length
+        ? database
+            .select({ accountId: labels.accountId })
+            .from(labels)
+            .where(
+              inArray(
+                labels.id,
+                labelled.map(({ labelId }) => labelId),
+              ),
+            )
+            .all()
+        : [];
+      const accounts = new Set([...placed, ...labelOwners].map(({ accountId }) => accountId));
+      for (const accountId of accounts) changed(accountId);
     },
 
     /** The account is gone: its labels and places too. */

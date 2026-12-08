@@ -1,10 +1,11 @@
-import type {
-  Label,
-  LabelInput,
-  NoteMember,
-  NoteOrganization,
-  NotePlace,
-  NotePlaceInput,
+import {
+  type Label,
+  type LabelInput,
+  NOTES_TOPICS,
+  type NoteMember,
+  type NoteOrganization,
+  type NotePlace,
+  type NotePlaceInput,
 } from '@ismou-workspace/notes-contracts/api';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
@@ -16,7 +17,8 @@ import {
 } from '../../api/organization.api';
 import { placeKey } from './note-entity';
 
-export const ORGANIZATION_QUERY_KEY = ['organization'] as const;
+/** Rooted in its topic: the server reports it when the account's arrangement changes. */
+export const ORGANIZATION_QUERY_KEY = [NOTES_TOPICS.organization] as const;
 
 /** The account's labels, and where it keeps each note. */
 export function useOrganization() {

@@ -1,11 +1,16 @@
 import {
   EntityTypeDefinitionSchema,
+  LiveTopicSchema,
   levelPermissions,
   shareLevelOf,
   typePermissionsOf,
 } from '@ismou-workspace/contracts';
 import { describe, expect, it } from 'vitest';
-import { collaborationDocumentName, parseCollaborationDocumentName } from '../src/api/index.ts';
+import {
+  collaborationDocumentName,
+  NOTES_TOPICS,
+  parseCollaborationDocumentName,
+} from '../src/api/index.ts';
 import { NoteInputSchema, NoteListParamsSchema, noteType } from '../src/index.ts';
 
 describe('notes.note', () => {
@@ -60,5 +65,13 @@ describe('collaboration documents', () => {
     expect(parseCollaborationDocumentName(name)).toEqual({ ownerId: 'ada', noteId: 'n/1' });
     expect(parseCollaborationDocumentName('nothing')).toBeUndefined();
     expect(parseCollaborationDocumentName('/x')).toBeUndefined();
+  });
+});
+
+describe('the topics', () => {
+  it('are topics an app may report', () => {
+    for (const topic of Object.values(NOTES_TOPICS)) {
+      expect(LiveTopicSchema.parse(topic)).toBe(topic);
+    }
   });
 });

@@ -1,8 +1,13 @@
-import type { CoreActivityClient, CoreStorageClient } from '@ismou-workspace/app-server';
+import type {
+  CoreActivityClient,
+  CoreChangesClient,
+  CoreStorageClient,
+} from '@ismou-workspace/app-server';
 import {
   NOTE_IMAGE_MAX_BYTES,
   NOTE_IMAGE_MAX_SIDE,
   NOTE_TRASH_DAYS,
+  NOTE_TYPE_ID,
   type NoteContent,
   type NoteImage,
   type NoteProvenance,
@@ -58,6 +63,11 @@ export interface NoteServiceOptions {
   storage: Pick<CoreStorageClient, 'upload' | 'read' | 'delete'>;
   /** Reports to the core's activity log (fire and forget). */
   activity?: Pick<CoreActivityClient, 'record'>;
+  /**
+   * Reports to the core what changed outside the provider routes, for live updates (fire and
+   * forget): the live editing's saves, the maintenance's deletions.
+   */
+  changes?: Pick<CoreChangesClient, 'entity'>;
   /** The collaboration server, once it exists. */
   documents: () => LiveDocuments;
   /** A note is gone for good: every account's arrangement of it goes too. */
@@ -95,6 +105,7 @@ export function createNoteService({
   notes,
   storage,
   activity,
+  changes,
   documents,
   onNoteGone,
 }: NoteServiceOptions) {
@@ -252,6 +263,8 @@ export function createNoteService({
       const fields = documentFieldsOf(content, state);
       if (!notes.saveDocument(ownerId, noteId, fields, accountId)) return;
       notes.adoptImages(noteId, imageIdsOf(content));
+      // Its title, excerpt and preview changed: the lists showing it read it again.
+      void changes?.entity({ type: NOTE_TYPE_ID, ownerId, id: noteId, change: 'updated' });
 
       const latest = notes.latestVersion(noteId);
       const version = {
@@ -366,7 +379,16 @@ export function createNoteService({
     /** Deletes the notes trashed `NOTE_TRASH_DAYS` ago; returns how many. */
     async emptyTrash(now = new Date()): Promise<number> {
       const expired = notes.trashedBefore(new Date(now.getTime() - TRASH_MS));
-      for (const { ownerId, id } of expired) await deleteNote(ownerId, id);
+      for (const { ownerId, id } of expired) {
+        if (!(await deleteNote(ownerId, id))) continue;
+        void changes?.entity({
+          type: NOTE_TYPE_ID,
+          ownerId,
+          id,
+          change: 'deleted',
+          parentId: null,
+        });
+      }
       return expired.length;
     },
 
