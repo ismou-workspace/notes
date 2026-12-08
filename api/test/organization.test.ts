@@ -3,7 +3,8 @@ import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import {
   APP_PROTOCOL_PATHS,
-  AppPackageSchema,
+  AppPackageSourceSchema,
+  PACKED_FIELDS,
   type ProviderEntityList,
   SECURITY_EVENT_CONTENT_TYPE,
   SECURITY_EVENTS,
@@ -212,10 +213,10 @@ const require = createRequire(import.meta.url);
 const APP_FOLDER = resolve(import.meta.dirname, '../..');
 
 describe('the package file', () => {
-  // The core it is built for, always; its format, runtime and bundle once released.
-  const source = AppPackageSchema.partial({ format: true, runtime: true, bundle: true }).parse(
-    JSON.parse(readFileSync(resolve(APP_FOLDER, 'ismou-app.json'), 'utf8')),
-  );
+  // What is written by hand: each release adds its format, platform, runtime and bundle.
+  const written = JSON.parse(readFileSync(resolve(APP_FOLDER, 'ismou-app.json'), 'utf8'));
+  for (const field of PACKED_FIELDS) delete written[field];
+  const source = AppPackageSourceSchema.parse(written);
 
   it('describes this app, and ships the mark the design system draws for it', () => {
     expect(source.id).toBe(notesManifest.id);
