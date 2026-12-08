@@ -5,9 +5,10 @@
   "version": "0.4.0",
   "icon": "icon.svg",
   "core": "0.11.0",
+  "format": 2,
   "runtime": 1,
   "bundle": {
-    "url": "https://github.com/ismou-workspace/notes/releases/download/v0.3.0/ismou-notes-0.3.0.tar.gz",
-    "sha256": "147220fb8516cf82b8436f69a3e39c036f2ab2f45a3c4ac008ff5c52ffbf5365"
+    "url": "https://github.com/ismou-workspace/notes/releases/download/v0.4.0/ismou-notes-0.4.0.tar.gz",
+    "sha256": "af7de7457f0f1c153b4135db02039779c790cd3e7a4c10dcb4a3746ceae20533"
   }
 }
