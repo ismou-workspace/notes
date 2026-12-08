@@ -42,6 +42,7 @@ import { NoteEditor } from '../features/editor/note-editor';
 import type { NoteEditorUser } from '../features/editor/note-editor-extensions';
 import { NoteExportMenu } from '../features/editor/note-export';
 import { type Collaboration, useCollaboration } from '../features/editor/use-collaboration';
+import { usePageAroundText } from '../features/editor/use-page-around-text';
 import { HistoryDialog } from '../features/history/history-dialog';
 import { canWrite, type NoteEntity } from '../features/notes/note-entity';
 import { forgetFreshNote, isFreshNote } from '../features/notes/use-new-note';
@@ -158,6 +159,7 @@ function NoteView({ note, fresh }: NoteViewProps) {
   const focus = useCalmWhileTyping();
   const [editor, setEditor] = useState<Editor | null>(null);
   const writable = collaboration.access === 'write' && !menu.trashed && canWrite(note, permissions);
+  const around = usePageAroundText(editor, writable);
   usePageTitle(menu.title);
   useNotesAssistant({
     title: menu.title,
@@ -245,9 +247,12 @@ function NoteView({ note, fresh }: NoteViewProps) {
           </Inline>
         </div>
       </EntityMenu>
+      {/* biome-ignore lint/a11y/noStaticElementInteractions: the page around the text forwards the pointer to it; the text itself takes the keyboard. */}
       <div
         className="min-h-0 flex-1 overflow-y-auto pb-(--frame-clearance)"
         onKeyDownCapture={focus.onKeyDown}
+        onMouseMove={around.onMouseMove}
+        onMouseDown={around.onMouseDown}
       >
         <Stack gap="lg" className="px-(--frame-gutter) pt-16 pb-16">
           {menu.trashed ? (
