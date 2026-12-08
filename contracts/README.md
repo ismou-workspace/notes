@@ -15,4 +15,4 @@ Apps never know each other: the entities come through the core, and these types 
 
 ## License
 
-[MIT](../LICENSE)
+[MIT](LICENSE)
