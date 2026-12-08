@@ -6,7 +6,7 @@
   "icon": "icon.svg",
   "runtime": 1,
   "bundle": {
-    "url": "https://github.com/ismou-workspace/notes/releases/download/v0.2.0/ismou-notes-0.2.0.tar.gz",
-    "sha256": "3efe21909c3f7f5a792bb56ee82758928b411f164278aa9c1f31333ee9646273"
+    "url": "https://github.com/ismou-workspace/notes/releases/download/v0.2.1/ismou-notes-0.2.1.tar.gz",
+    "sha256": "6ebe180770f8908aa3d1128895542f0fb4e302069d9a79cddfc50e71b94ce1a2"
   }
 }
