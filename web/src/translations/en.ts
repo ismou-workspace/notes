@@ -35,6 +35,7 @@ export const en = {
     untitled: 'Untitled',
     count: (count: number) => plural(count, 'note', 'notes'),
     new: 'New note',
+    pageMenu: 'Notes actions',
     creating: 'Creating the note',
     createFailed: 'The note could not be created',
     loading: 'Loading notes',
@@ -151,6 +152,12 @@ export const en = {
     editing: (count: number) => plural(count, 'person editing', 'people editing'),
     moreEditing: (count: number) => `${count} more`,
     menu: 'Note actions',
+    export: {
+      label: 'Export',
+      copy: 'Copy',
+      copied: 'Note copied',
+      copyFailed: 'The note could not be copied',
+    },
     back: 'All notes',
   },
   editor: {

@@ -12,8 +12,10 @@ Notes, checklists and ideas, written together in real time. Every note is a `not
 - **Colours**: a note's colour is the note's own: everyone sees it.
 - **Trash**: a note in the trash can't be changed, only restored; it is deleted for good 30 days later.
 - **History**: a version every ten minutes of editing, and before any replacement through the API; any version can be restored, for everyone at once.
-- **Copy, Markdown**: a copy of a note (without its pictures), and its Markdown, downloaded.
-- **Search** (⌘K / Ctrl K) through titles and texts; **the assistant** knows what the page shows, opens notes and lists.
+- **Focus**: the bar over an open note has no ground of its own, and hides as soon as typing starts; moving the pointer brings it back.
+- **Export**: copied (Markdown as text, HTML for rich pasting), downloaded as Markdown, or printed alone; and a copy of a note (without its pictures).
+- **Search** (⌘K / Ctrl K) through titles and texts.
+- **The assistant** knows what the page shows, opens notes and lists. On an open note it reads the text whole and, when the person may edit it, rewrites it, adds to it (at the start, the end or the selection) or renames it, in the person's editor: everyone editing sees it at once, and Ctrl/⌘ Z takes it back.
 - **Offline**: each device keeps a copy of the notes it opened (IndexedDB): they open at once, and what is typed offline is sent once back online.
 
 There is no import from other note apps.

@@ -28,6 +28,7 @@ import { DragHandle } from '@tiptap/extension-drag-handle-react';
 import { EditorContent, useEditor } from '@tiptap/react';
 import { useEffect, useMemo, useRef } from 'react';
 import { useMessages } from '../../translations';
+import { NoteReadingAssistant, NoteWritingAssistant } from '../assistant/note-editing-assistant';
 import { type NoteEntity, noteImageUrl } from '../notes/note-entity';
 import {
   NOTE_IMAGE_TYPES,
@@ -58,6 +59,8 @@ export interface NoteEditorProps {
   autoFocus?: boolean;
   /** Told whether the note still holds nothing, as it changes (to drop it when left blank). */
   onBlankChange?: (blank: boolean) => void;
+  /** The editor, once made (its export, beside the note). */
+  onEditor?: (editor: Editor | null) => void;
 }
 
 /**
@@ -71,6 +74,7 @@ export function NoteEditor({
   user,
   autoFocus,
   onBlankChange,
+  onEditor,
 }: NoteEditorProps) {
   const messages = useMessages();
   const t = messages.editor;
@@ -267,6 +271,11 @@ export function NoteEditor({
   );
 
   useEffect(() => {
+    onEditor?.(editor);
+    return () => onEditor?.(null);
+  }, [editor, onEditor]);
+
+  useEffect(() => {
     editorRef.current = editor;
     if (!editor || !onBlankChange) return;
     const report = () => onBlankChange(isBlankNote(editor));
@@ -286,11 +295,13 @@ export function NoteEditor({
   return (
     <EditorSurface readOnly={!writable}>
       <EditorContent editor={editor} />
+      <NoteReadingAssistant editor={editor} writable={writable} />
+      {writable && <NoteWritingAssistant editor={editor} />}
       {writable && (
         <>
           <SelectionToolbar editor={editor} />
           <SlashMenu store={slash} label={c.label} emptyLabel={c.empty} />
-          <DragHandle editor={editor}>
+          <DragHandle editor={editor} className="pr-2">
             <EditorBlockHandle label={t.dragHandle} icon={<DotsSixVerticalIcon />} />
           </DragHandle>
           <input

@@ -2,8 +2,11 @@ import { useAppSession } from '@ismou-workspace/app-react';
 import {
   Button,
   EmptyState,
+  EntityMenu,
+  type EntityMenuAction,
   ErrorAlert,
   Fab,
+  Inline,
   PageHeader,
   Panel,
   SegmentedControl,
@@ -92,6 +95,16 @@ export function NotesListPage({ archived = false }: { archived?: boolean }) {
 
   const showOptions = NOTE_SHOWS.map((value) => ({ value, label: t.notes.show[value] }));
   const canCreate = allowed && !archived;
+  const pageActions: EntityMenuAction[] = canCreate
+    ? [
+        {
+          id: 'new',
+          label: t.notes.new,
+          icon: <NotePencilIcon />,
+          onSelect: () => newNote({ labelId }),
+        },
+      ]
+    : [];
 
   return (
     <Panel className="flex-1">
@@ -102,57 +115,62 @@ export function NotesListPage({ archived = false }: { archived?: boolean }) {
               title={title}
               description={description}
               actions={
-                search ? (
-                  <Button variant="outline" asChild>
-                    <Link to={archived ? NOTES_WEB_PATHS.archive : overviewTo({ labelId, show })}>
-                      {t.notes.clearSearch}
-                    </Link>
-                  </Button>
-                ) : undefined
+                <Inline gap="sm">
+                  {search && (
+                    <Button variant="outline" asChild>
+                      <Link to={archived ? NOTES_WEB_PATHS.archive : overviewTo({ labelId, show })}>
+                        {t.notes.clearSearch}
+                      </Link>
+                    </Button>
+                  )}
+                  {!archived && (
+                    <SegmentedControl<NoteShow>
+                      id="note-show"
+                      label={t.notes.show.label}
+                      value={show}
+                      onValueChange={(next) => navigate(overviewTo({ labelId, show: next }))}
+                      options={showOptions}
+                    />
+                  )}
+                </Inline>
               }
             />
-            {!archived && (
-              <SegmentedControl<NoteShow>
-                id="note-show"
-                label={t.notes.show.label}
-                value={show}
-                onValueChange={(next) => navigate(overviewTo({ labelId, show: next }))}
-                options={showOptions}
-              />
-            )}
           </Stack>
         </div>
-        <div className="min-h-0 flex-1 overflow-y-auto pb-(--frame-clearance)">
-          <div className="max-w-6xl px-(--frame-gutter) pb-10">
-            {notes.isError ? (
-              <ErrorAlert title={t.notes.loadFailed} error={notes.error} />
-            ) : !arranged || !listed ? (
-              <TileGridSkeleton label={t.notes.loading} />
-            ) : listed.length === 0 ? (
-              <EmptyState
-                {...empty}
-                action={
-                  canCreate && !search ? (
-                    <Button onClick={() => newNote({ labelId })} loading={pending}>
-                      {t.notes.new}
-                    </Button>
-                  ) : undefined
-                }
-              />
-            ) : (
-              <NoteGrid
-                sections={
-                  arranged.pinned.length > 0
-                    ? [
-                        { id: 'pinned', label: t.notes.pinned, notes: arranged.pinned },
-                        { id: 'others', label: t.notes.others, notes: arranged.others },
-                      ]
-                    : [{ id: 'all', notes: arranged.others }]
-                }
-              />
-            )}
+        {/* A right-click beside the notes offers a new one. */}
+        <EntityMenu label={t.notes.pageMenu} actions={pageActions}>
+          <div className="min-h-0 flex-1 overflow-y-auto pb-(--frame-clearance)">
+            <div className="max-w-6xl px-(--frame-gutter) pb-10">
+              {notes.isError ? (
+                <ErrorAlert title={t.notes.loadFailed} error={notes.error} />
+              ) : !arranged || !listed ? (
+                <TileGridSkeleton label={t.notes.loading} />
+              ) : listed.length === 0 ? (
+                <EmptyState
+                  {...empty}
+                  action={
+                    canCreate && !search ? (
+                      <Button onClick={() => newNote({ labelId })} loading={pending}>
+                        {t.notes.new}
+                      </Button>
+                    ) : undefined
+                  }
+                />
+              ) : (
+                <NoteGrid
+                  sections={
+                    arranged.pinned.length > 0
+                      ? [
+                          { id: 'pinned', label: t.notes.pinned, notes: arranged.pinned },
+                          { id: 'others', label: t.notes.others, notes: arranged.others },
+                        ]
+                      : [{ id: 'all', notes: arranged.others }]
+                  }
+                />
+              )}
+            </div>
           </div>
-        </div>
+        </EntityMenu>
       </div>
       {canCreate && (
         <Fab

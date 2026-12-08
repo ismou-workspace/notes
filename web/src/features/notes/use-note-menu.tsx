@@ -1,7 +1,6 @@
 import {
   callEntityOperationJson,
   EntityShareDialog,
-  entityOperationUrl,
   entityTarget,
   invalidateEntities,
   useAppSession,
@@ -14,16 +13,15 @@ import {
   type NoteContent,
   NoteContentSchema,
 } from '@ismou-workspace/notes-contracts';
-import { noteFileName, withTitle } from '@ismou-workspace/notes-contracts/editor';
+import { withTitle } from '@ismou-workspace/notes-contracts/editor';
 import { ColorDot, type EntityMenuAction, toast } from '@ismou-workspace/ui';
 import {
   ArchiveIcon,
   ArrowCounterClockwiseIcon,
   ClockCounterClockwiseIcon,
   CopyIcon,
-  DownloadSimpleIcon,
+  ExportIcon,
   PaletteIcon,
-  PrinterIcon,
   PushPinIcon,
   PushPinSlashIcon,
   ShareNetworkIcon,
@@ -36,6 +34,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { NOTES_WEB_PATHS } from '../../app.paths';
 import { useMessages } from '../../translations';
+import { useNoteExportChoices } from '../editor/note-export';
 import { DeleteNoteDialog, NoteLabelsDialog } from './note-dialogs';
 import {
   canShare,
@@ -70,14 +69,6 @@ function withoutImages(content: NoteContent): NoteContent {
   };
 }
 
-/** Saves the note's Markdown (its images linked through the core). */
-export function downloadMarkdown(note: NoteEntity, untitled: string) {
-  const link = document.createElement('a');
-  link.href = entityOperationUrl(entityTarget(note), NOTE_OPERATIONS.markdown);
-  link.download = noteFileName(note.data.title, untitled);
-  link.click();
-}
-
 export interface NoteMenuOptions {
   /** The menu of the open note's page: it prints, and opens the history. */
   onHistory?: () => void;
@@ -98,6 +89,7 @@ export function useNoteMenu(note: NoteEntity, { onHistory, open = false }: NoteM
   const setPlace = useSetPlace();
   const update = useUpdateNote();
   const create = useCreateNote();
+  const exportChoices = useNoteExportChoices(note);
   const [dialog, setDialog] = useState<'share' | 'labels' | 'delete'>();
 
   const title = titleOf(note, t.notes.untitled);
@@ -217,12 +209,6 @@ export function useNoteMenu(note: NoteEntity, { onHistory, open = false }: NoteM
                   setPlace.mutate({ ...member, pinned: !place.pinned }, { onError: failed }),
               },
             ]),
-        {
-          id: 'archive',
-          label: place.archived ? t.menu.unarchive : t.menu.archive,
-          icon: <ArchiveIcon />,
-          onSelect: () => archive(!place.archived),
-        },
         ...(writable
           ? [{ id: 'color', label: t.menu.color, icon: <PaletteIcon />, choices: colorChoices }]
           : []),
@@ -245,22 +231,17 @@ export function useNoteMenu(note: NoteEntity, { onHistory, open = false }: NoteM
         ...(session.permissions.includes(`${NOTE_TYPE_ID}:write`)
           ? [{ id: 'copy', label: t.menu.copy, icon: <CopyIcon />, onSelect: () => void copy() }]
           : []),
-        {
-          id: 'download',
-          label: t.menu.download,
-          icon: <DownloadSimpleIcon />,
-          onSelect: () => downloadMarkdown(note, t.notes.untitled),
-        },
+        // The open note has its own export button.
         ...(open
-          ? [
+          ? []
+          : [
               {
-                id: 'print',
-                label: t.menu.print,
-                icon: <PrinterIcon />,
-                onSelect: () => window.print(),
+                id: 'export',
+                label: t.note.export.label,
+                icon: <ExportIcon />,
+                choices: exportChoices,
               },
-            ]
-          : []),
+            ]),
         ...(onHistory
           ? [
               {
@@ -271,6 +252,13 @@ export function useNoteMenu(note: NoteEntity, { onHistory, open = false }: NoteM
               },
             ]
           : []),
+        {
+          id: 'archive',
+          label: place.archived ? t.menu.unarchive : t.menu.archive,
+          icon: <ArchiveIcon />,
+          aside: true,
+          onSelect: () => archive(!place.archived),
+        },
         ...(own && writable
           ? [
               {

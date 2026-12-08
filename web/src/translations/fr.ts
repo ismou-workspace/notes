@@ -32,6 +32,7 @@ export const fr: Translation<NotesMessages> = {
     untitled: 'Sans titre',
     count: (count) => plural(count, 'note', 'notes'),
     new: 'Nouvelle note',
+    pageMenu: 'Actions des notes',
     creating: 'Création de la note',
     createFailed: 'La note n’a pas pu être créée',
     loading: 'Chargement des notes',
@@ -152,6 +153,12 @@ export const fr: Translation<NotesMessages> = {
     editing: (count) => plural(count, 'personne modifie', 'personnes modifient'),
     moreEditing: (count) => `${count} de plus`,
     menu: 'Actions de la note',
+    export: {
+      label: 'Exporter',
+      copy: 'Copier',
+      copied: 'Note copiée',
+      copyFailed: 'La note n’a pas pu être copiée',
+    },
     back: 'Toutes les notes',
   },
   editor: {
