@@ -230,7 +230,7 @@ function NoteView({ note, fresh }: NoteViewProps) {
       <EntityMenu label={t.note.menu} actions={menu.actions}>
         <div
           data-calm={focus.calm || undefined}
-          className="absolute inset-x-0 top-0 z-10 px-(--frame-gutter) pt-3 pb-2 transition-opacity duration-300 data-calm:not-focus-within:pointer-events-none data-calm:not-focus-within:opacity-0"
+          className="absolute inset-x-0 top-0 z-10 p-3 transition-opacity duration-300 data-calm:not-focus-within:pointer-events-none data-calm:not-focus-within:opacity-0"
         >
           <Inline justify="between" gap="sm">
             <Button variant="ghost" size="icon-sm" asChild>

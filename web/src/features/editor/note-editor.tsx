@@ -26,7 +26,7 @@ import {
 import type { Editor, Range } from '@tiptap/core';
 import { DragHandle } from '@tiptap/extension-drag-handle-react';
 import { EditorContent, useEditor } from '@tiptap/react';
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useMessages } from '../../translations';
 import { NoteReadingAssistant, NoteWritingAssistant } from '../assistant/note-editing-assistant';
 import { type NoteEntity, noteImageUrl } from '../notes/note-entity';
@@ -232,6 +232,7 @@ export function NoteEditor({
     },
   ] satisfies SlashCommand[];
 
+  const [onTitle, setOnTitle] = useState(false);
   const editor = useEditor(
     {
       editable: false,
@@ -301,7 +302,12 @@ export function NoteEditor({
         <>
           <SelectionToolbar editor={editor} />
           <SlashMenu store={slash} label={c.label} emptyLabel={c.empty} />
-          <DragHandle editor={editor} className="pr-2">
+          {/* The title is no block: it has no grip, and stays first. */}
+          <DragHandle
+            editor={editor}
+            className={onTitle ? 'invisible pr-2' : 'pr-2'}
+            onNodeChange={({ node }) => setOnTitle(node?.type.name === 'title')}
+          >
             <EditorBlockHandle label={t.dragHandle} icon={<DotsSixVerticalIcon />} />
           </DragHandle>
           <input
