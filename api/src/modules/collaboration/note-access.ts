@@ -52,7 +52,6 @@ export function createNoteAccess({
   // A route of its own, so the session is checked (and renewed) the way every request's is.
   const checker = new Hono().get(CHECK_PATH, platform.requirePermissions(readNotes), async (c) => {
     const session = c.get('appSession');
-    if (!session) return c.body(null, 401);
     const query = new URL(c.req.url).searchParams;
     const path = new URL(
       fillPath(CORE_API_PATHS.entity, {
