@@ -5,7 +5,6 @@ import {
   EntityMenu,
   type EntityMenuAction,
   ErrorAlert,
-  Fab,
   Inline,
   PageHeader,
   Panel,
@@ -172,15 +171,6 @@ export function NotesListPage({ archived = false }: { archived?: boolean }) {
           </div>
         </EntityMenu>
       </div>
-      {canCreate && (
-        <Fab
-          label={t.notes.new}
-          icon={<NotePencilIcon />}
-          extended
-          disabled={pending}
-          onClick={() => newNote({ labelId })}
-        />
-      )}
     </Panel>
   );
 }

@@ -10,6 +10,7 @@ import { LockIcon } from '@phosphor-icons/react';
 import { Link, Outlet } from 'react-router';
 import { NOTES_WEB_PATHS } from '../../app.paths';
 import { useMessages } from '../../translations';
+import { NewNoteAction } from '../notes/new-note-action';
 import { NoteSearchPalette } from '../search/note-search-palette';
 import { NotesNavigation } from './notes-navigation';
 
@@ -35,6 +36,7 @@ export function NotesLayout() {
       apps={apps}
       brandLink={<Link to={NOTES_WEB_PATHS.overview} />}
       navigation={<NotesNavigation />}
+      action={canWrite ? <NewNoteAction /> : undefined}
       sidebarFooter={canWrite ? undefined : <ReadOnlyNotice />}
       search={<NoteSearchPalette />}
       account={<AppAccountMenu />}
