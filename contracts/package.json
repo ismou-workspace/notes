@@ -1,6 +1,6 @@
 {
   "name": "@ismou-workspace/notes-contracts",
-  "version": "0.4.2",
+  "version": "0.4.3",
   "description": "The notes.note entity type of Ismou's Notes app, the document of a note (./editor) and the DTOs of its API (./api).",
   "license": "MIT",
   "type": "module",
