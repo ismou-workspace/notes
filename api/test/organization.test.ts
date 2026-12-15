@@ -43,7 +43,11 @@ async function organizationChanges(test: NotesTest): Promise<string[]> {
   const changes = await test.core.changes();
   test.core.state.changeReports.length = 0;
   const accounts = changes.flatMap((change) =>
-    change.kind === 'topic' && change.topic === NOTES_TOPICS.organization ? [change.accountId] : [],
+    change.kind === 'topic' &&
+    change.topic === NOTES_TOPICS.organization &&
+    change.accountId !== null
+      ? [change.accountId]
+      : [],
   );
   return [...new Set(accounts)].sort();
 }

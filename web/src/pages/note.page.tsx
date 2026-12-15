@@ -67,10 +67,10 @@ function SaveStatus({ collaboration }: { collaboration: Collaboration }) {
     status === 'disconnected'
       ? [<CloudSlashIcon key="icon" />, t.offline]
       : status === 'connecting' || access === 'pending'
-        ? [<SpinnerIcon key="icon" className="animate-spin" />, t.connecting]
+        ? [<SpinnerIcon key="icon" className="motion-safe:animate-spin" />, t.connecting]
         : saved
           ? [<CloudCheckIcon key="icon" />, t.saved]
-          : [<SpinnerIcon key="icon" className="animate-spin" />, t.saving];
+          : [<SpinnerIcon key="icon" className="motion-safe:animate-spin" />, t.saving];
   return (
     <span
       role="status"
@@ -230,7 +230,7 @@ function NoteView({ note, fresh }: NoteViewProps) {
       <EntityMenu label={t.note.menu} actions={menu.actions}>
         <div
           data-calm={focus.calm || undefined}
-          className="absolute inset-x-0 top-0 z-10 p-3 transition-opacity duration-300 data-calm:not-focus-within:pointer-events-none data-calm:not-focus-within:opacity-0"
+          className="absolute inset-x-0 top-0 z-10 p-3 transition-opacity duration-300 ease-out motion-reduce:transition-none data-calm:not-focus-within:pointer-events-none data-calm:not-focus-within:opacity-0"
         >
           <Inline justify="between" gap="sm">
             <Button variant="ghost" size="icon-sm" asChild>
