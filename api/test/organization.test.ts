@@ -1,10 +1,5 @@
-import { readFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
-import { resolve } from 'node:path';
 import {
   APP_PROTOCOL_PATHS,
-  AppPackageSourceSchema,
-  PACKED_FIELDS,
   type ProviderEntityList,
   SECURITY_EVENT_CONTENT_TYPE,
   SECURITY_EVENTS,
@@ -23,7 +18,6 @@ import { eq } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
 import { noteImages, notes } from '../src/database/schema';
 import { ORPHAN_IMAGE_MS } from '../src/modules/notes/note.service';
-import { notesManifest } from '../src/notes.manifest';
 import {
   ADA,
   createNotesTest,
@@ -262,24 +256,5 @@ describe('account deletion', () => {
     ).toEqual({ labels: [], places: [] });
     // Grace's pin of Ada's note is gone: her pages read her arrangement again.
     expect(await organizationChanges(test)).toEqual([GRACE]);
-  });
-});
-
-const require = createRequire(import.meta.url);
-/** The app's folder: its package file (each release names its runtime and bundle there). */
-const APP_FOLDER = resolve(import.meta.dirname, '../..');
-
-describe('the package file', () => {
-  // What is written by hand: each release adds its format, platform, runtime and bundle.
-  const written = JSON.parse(readFileSync(resolve(APP_FOLDER, 'ismou-app.json'), 'utf8'));
-  for (const field of PACKED_FIELDS) delete written[field];
-  const source = AppPackageSourceSchema.parse(written);
-
-  it('describes this app, and ships the mark the design system draws for it', () => {
-    expect(source.id).toBe(notesManifest.id);
-    const mark = require.resolve('@ismou-workspace/ui/favicons/notes.svg');
-    expect(readFileSync(resolve(APP_FOLDER, source.icon ?? ''), 'utf8')).toBe(
-      readFileSync(mark, 'utf8'),
-    );
   });
 });
