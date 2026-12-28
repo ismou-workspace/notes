@@ -3,5 +3,12 @@
   "name": "Notes",
   "description": "Notes, checklists and ideas, written together in real time.",
   "version": "1.0.0",
-  "icon": "icon.svg"
+  "icon": "icon.svg",
+  "format": 1,
+  "platform": "1.0.0",
+  "runtime": 1,
+  "bundle": {
+    "url": "https://github.com/ismou-workspace/notes/releases/download/v1.0.0/ismou-notes-1.0.0.tar.gz",
+    "sha256": "eb6187808ad33ab0ffe1e53348dd1eec3fcaecdf61e647f2e0edf666a442596d"
+  }
 }
