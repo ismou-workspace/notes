@@ -1,0 +1,92 @@
+@import "@ismou-workspace/ui/styles.css";
+
+@source "./";
+@source "../node_modules/@ismou-workspace/app-react/dist";
+
+/* The note's own text: what `prose` doesn't dress. */
+.note-editor {
+  .ProseMirror {
+    outline: none;
+  }
+  /* The head writes the title. */
+  [data-type="title"] {
+    display: none;
+  }
+  [data-type="title"] + * {
+    margin-top: 0;
+  }
+  .is-empty::before {
+    content: attr(data-placeholder);
+    float: left;
+    height: 0;
+    color: var(--color-placeholder);
+    pointer-events: none;
+  }
+  ul[data-type="taskList"] {
+    list-style: none;
+    padding-left: 0;
+    li {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      > div {
+        flex: 1;
+        min-width: 0;
+      }
+    }
+    li[data-checked="true"] > div > p {
+      color: var(--color-grey);
+      text-decoration: line-through;
+    }
+    input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin-top: 4px;
+      accent-color: var(--color-ink);
+    }
+  }
+  mark[data-color="coral"] {
+    background: var(--color-coral-soft);
+  }
+  mark[data-color="peach"] {
+    background: var(--color-peach-soft);
+  }
+  mark[data-color="butter"] {
+    background: var(--color-butter-soft);
+  }
+  mark[data-color="mint"] {
+    background: var(--color-mint-soft);
+  }
+  mark[data-color="blue"] {
+    background: var(--color-blue-soft);
+  }
+  mark[data-color="lilac"] {
+    background: var(--color-lilac-soft);
+  }
+  img.ProseMirror-selectednode {
+    outline: 2px solid var(--color-ink);
+  }
+}
+
+/* Files held over the text. */
+[data-note-page][data-files-over] .note-editor {
+  outline: 2px dashed var(--color-dashed);
+  outline-offset: 8px;
+}
+
+/* A list's items: the line draws itself (`NotePage.Item`). */
+.note-editor [data-item] {
+  p {
+    margin: 0;
+  }
+  /* Under a ticked item, what isn't ticked stays plain. */
+  ul[data-type="taskList"] {
+    display: inline-block;
+    width: 100%;
+    margin: 0;
+    padding-left: 28px;
+  }
+}
+.note-editor ul[data-type="taskList"] > .react-renderer {
+  list-style: none;
+}
