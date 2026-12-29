@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { failure, listNote, note, renderNotesApp, sharedNote, TOM } from './support/notes-app';
 
@@ -77,14 +77,14 @@ describe('the wall', () => {
       intercept: ({ path }) =>
         fails && path.endsWith('/entities/notes.note') ? failure('Broken.', 500) : undefined,
     });
-    const title = await screen.findByText('Your notes couldn’t be loaded', {}, { timeout: 15_000 });
+    await screen.findByText('Your notes couldn’t be loaded', {}, { timeout: 15_000 });
     fails = false;
-    fireEvent.click(within(title.parentElement as HTMLElement).getByRole('button'));
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
     expect(await screen.findByRole('link', { name: 'Plans' })).toBeTruthy();
     expect(screen.getByText('Up to date')).toBeTruthy();
   });
 
-  it('finds notes from the address, archived ones too', async () => {
+  it('finds notes from the address on the wall, archived ones too', async () => {
     renderNotesApp({
       path: '/search?q=old',
       notes: [
@@ -94,7 +94,8 @@ describe('the wall', () => {
     });
     expect(await screen.findByRole('link', { name: 'Old plans' })).toBeTruthy();
     expect(screen.queryByRole('link', { name: 'Other' })).toBeNull();
-    expect(screen.getByText('1 note')).toBeTruthy();
+    expect(screen.getByText('“old”')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Display' })).toBeTruthy();
   });
 
   it('keeps Display’s view for the account', async () => {

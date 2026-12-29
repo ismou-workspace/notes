@@ -41,7 +41,7 @@ export function NoteRow({ note, from, onOpen, people, menu, selection }: NoteRow
       : data.excerpt || t.notes.empty;
 
   const row = (
-    <ul>
+    <ul className="min-w-0">
       <Row
         media={
           picture

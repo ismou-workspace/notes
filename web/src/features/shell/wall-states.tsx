@@ -1,5 +1,5 @@
 import { useUndoable } from '@ismou-workspace/app-react';
-import { Button, Empty, Notice } from '@ismou-workspace/ui';
+import { Notice } from '@ismou-workspace/ui';
 import { useMessages } from '../../translations';
 
 /** Tries again, and says so when it worked. */
@@ -12,20 +12,19 @@ function useRetry(retry: () => Promise<{ isError: boolean }>) {
   };
 }
 
+/** The wall could not be loaded: a coral notice under the words, which it leaves when solved. */
 export function WallFailed({ onRetry }: { onRetry: () => Promise<{ isError: boolean }> }) {
   const t = useMessages();
   const retry = useRetry(onRetry);
   return (
-    <Empty
+    <Notice
+      tone="danger"
       title={t.states.failedTitle}
-      action={
-        <Button variant="white" onClick={() => void retry()}>
-          {t.common.retry}
-        </Button>
-      }
+      action={{ label: t.common.retry, onAct: () => void retry() }}
+      className="mb-4"
     >
       {t.states.failedText}
-    </Empty>
+    </Notice>
   );
 }
 

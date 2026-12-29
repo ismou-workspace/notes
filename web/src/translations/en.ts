@@ -70,7 +70,6 @@ export const en = {
   },
   search: {
     title: (query: string) => `“${query}”`,
-    count: (count: number) => (count === 1 ? '1 note' : `${count} notes`),
     noResultTitle: (query: string) => `No results for “${query}”`,
     noResultText: 'Try another word, or ask Artemis.',
     clear: 'Clear search',

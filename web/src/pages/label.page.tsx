@@ -1,5 +1,5 @@
 import { AppAccount, AppBar, usePageContext } from '@ismou-workspace/app-react';
-import { AppPage, Button, Display, Empty, FilterTags, PageHead } from '@ismou-workspace/ui';
+import { AppPage, Button, Empty, FilterTags, PageHead } from '@ismou-workspace/ui';
 import { useNavigate } from 'react-router';
 import { NOTES_WEB_PATHS } from '../app.paths';
 import { pageNotes } from '../features/artemis/page-notes';
@@ -48,9 +48,9 @@ export function LabelPage() {
         <PageHead
           title={label?.name ?? t.places.labels}
           sentence={label && !query.isPending ? t.labels.count(notes.length) : undefined}
+          path={[{ label: t.places.labels, onSelect: toLabels }]}
           onBack={toLabels}
           {...(label && { menu: labelMenu(label, toLabels) })}
-          tools={<Display items={display.items} active={display.active} />}
           account={<AppAccount />}
         />
       }

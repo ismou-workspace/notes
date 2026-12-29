@@ -94,6 +94,18 @@ describe('labels', () => {
     expect(app.state.notes[0]?.data.mine.labelIds).toEqual([app.state.labels[0]?.id]);
   });
 
+  it("shows a label's notes as written sheets, with their title and text", async () => {
+    const trips = label('Trips');
+    const packing = filed('Packing', [trips.id]);
+    renderNotesApp({
+      path: '/labels',
+      labels: [trips],
+      notes: [{ ...packing, data: { ...packing.data, excerpt: 'Swimsuits and sunscreen' } }],
+    });
+    expect(await screen.findByText('Packing')).toBeTruthy();
+    expect(screen.getByText('Swimsuits and sunscreen')).toBeTruthy();
+  });
+
   it('says a label is gone', async () => {
     renderNotesApp({ path: '/labels/l1' });
     expect(await screen.findByText('This label no longer exists')).toBeTruthy();

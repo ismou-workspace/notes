@@ -8,7 +8,15 @@ import {
   useUndoable,
 } from '@ismou-workspace/app-react';
 import type { NoteContent } from '@ismou-workspace/notes-contracts';
-import { AppPage, AvatarStack, PageHead, PageState, Skeleton } from '@ismou-workspace/ui';
+import {
+  AppPage,
+  AvatarStack,
+  Button,
+  Empty,
+  PageHead,
+  PageState,
+  Skeleton,
+} from '@ismou-workspace/ui';
 import { NamedCursors, NotePage as Sheet } from '@ismou-workspace/ui/editor';
 import { SquaresFourIcon } from '@phosphor-icons/react';
 import type { Editor } from '@tiptap/core';
@@ -38,6 +46,7 @@ import {
   noteKey,
   shownTitle,
 } from '../features/notes/note-entity';
+import { useAddNote } from '../features/notes/use-add-note';
 import { useNoteActions } from '../features/notes/use-note-actions';
 import { useNoteLocation } from '../features/notes/use-note-location';
 import { useNoteMenu } from '../features/notes/use-note-menu';
@@ -78,14 +87,26 @@ export function NotePage() {
           }}
         />
       ) : (
-        <PageState
-          state="gone"
-          title={t.page.goneTitle}
-          text={t.page.goneText}
-          action={{ label: t.page.seeAll, onAct: () => navigate(backPath) }}
-        />
+        <GoneNote onSeeAll={() => navigate(backPath)} />
       )}
     </Instead>
+  );
+}
+
+/** A note that can't be opened: its words, and a white button to the notes. */
+function GoneNote({ onSeeAll }: { onSeeAll: () => void }) {
+  const t = useMessages();
+  return (
+    <Empty
+      title={t.page.goneTitle}
+      action={
+        <Button variant="white" onClick={onSeeAll}>
+          {t.page.seeAll}
+        </Button>
+      }
+    >
+      {t.page.goneText}
+    </Empty>
   );
 }
 
@@ -190,6 +211,7 @@ function OpenNote({ note }: { note: NoteEntity }) {
         ]
       : menuOfNote;
   const actions = useNoteActions();
+  const add = useAddNote();
   usePlatformShortcuts(
     [
       {
@@ -229,12 +251,7 @@ function OpenNote({ note }: { note: NoteEntity }) {
             action={{ label: t.page.signIn, onAct: () => window.location.reload() }}
           />
         ) : (
-          <PageState
-            state="gone"
-            title={t.page.goneTitle}
-            text={t.page.goneText}
-            action={{ label: t.page.seeAll, onAct: back }}
-          />
+          <GoneNote onSeeAll={back} />
         )}
       </Instead>
     );
@@ -294,7 +311,7 @@ function OpenNote({ note }: { note: NoteEntity }) {
           account={<AppAccount />}
         />
       }
-      bar={<AppBar />}
+      bar={<AppBar {...(add && { add })} />}
     >
       <div className="mx-auto max-w-190">
         <NoteNotices

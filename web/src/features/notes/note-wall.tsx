@@ -35,7 +35,7 @@ export function NoteWall({ notes, layout, menuOf, selectionOf }: NoteWallProps) 
 
   if (layout === 'list') {
     return (
-      <div className="grid gap-1">
+      <div className="grid grid-cols-1 gap-1">
         {notes.map((note) => (
           <NoteRow key={noteKey(note)} {...shared(note)} />
         ))}

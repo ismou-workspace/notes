@@ -78,7 +78,6 @@ export const fr: Translation<typeof en> = {
   },
   search: {
     title: (query: string) => `« ${query} »`,
-    count: (count: number) => (count <= 1 ? `${count} note` : `${count} notes`),
     noResultTitle: (query: string) => `Aucun résultat pour « ${query} »`,
     noResultText: 'Essayez un autre mot, ou demandez à Artemis.',
     clear: 'Effacer la recherche',

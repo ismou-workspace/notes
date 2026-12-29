@@ -13,11 +13,13 @@ const SECTIONS = ['notes', 'lists', 'labels'] as const;
 export interface PlacesPageProps {
   /** In the bar's place while notes are chosen. */
   instead?: ReactNode;
+  /** A search under way: its words, as a tag that clears it. */
+  search?: { text: string; onClear: () => void };
   children: ReactNode;
 }
 
 /** A page of the app's three places: their words, how they are shown, and the bar. */
-export function PlacesPage({ instead, children }: PlacesPageProps) {
+export function PlacesPage({ instead, search, children }: PlacesPageProps) {
   const t = useMessages();
   const location = useNoteLocation();
   const display = useDisplayItems();
@@ -40,7 +42,15 @@ export function PlacesPage({ instead, children }: PlacesPageProps) {
       account={<AppAccount />}
       bar={<AppBar {...(add && { add })} {...(instead !== undefined && { instead })} />}
     >
-      <FilterTags tags={display.tags} className="mb-4" />
+      <FilterTags
+        tags={[
+          ...(search
+            ? [{ id: 'search', label: t.search.title(search.text), onRemove: search.onClear }]
+            : []),
+          ...display.tags,
+        ]}
+        className="mb-4"
+      />
       {children}
     </AppPage>
   );

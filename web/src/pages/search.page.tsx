@@ -1,6 +1,6 @@
-import { AppAccount, AppBar, usePageContext } from '@ismou-workspace/app-react';
+import { usePageContext } from '@ismou-workspace/app-react';
 import { useLocale } from '@ismou-workspace/translations/react';
-import { AppPage, Button, Empty, PageHead } from '@ismou-workspace/ui';
+import { Button, Empty } from '@ismou-workspace/ui';
 import { useNavigate } from 'react-router';
 import { NOTES_WEB_PATHS } from '../app.paths';
 import { pageNotes } from '../features/artemis/page-notes';
@@ -11,10 +11,11 @@ import { useNoteMenu } from '../features/notes/use-note-menu';
 import { useNoteSelection } from '../features/notes/use-note-selection';
 import { useNotes } from '../features/notes/use-notes';
 import { usePreferences } from '../features/notes/use-preferences';
+import { PlacesPage } from '../features/shell/places-page';
 import { WallFailed, WallNotice } from '../features/shell/wall-states';
 import { useMessages } from '../translations';
 
-/** Every note a search finds, the archived ones too. */
+/** Every note a search finds, the archived ones too, on the wall with the search as a tag. */
 export function SearchPage() {
   const t = useMessages();
   const locale = useLocale();
@@ -34,16 +35,9 @@ export function SearchPage() {
   usePageContext(pageNotes('Search', search, notes, selection.selected));
 
   return (
-    <AppPage
-      head={
-        <PageHead
-          title={t.search.title(search)}
-          sentence={query.isPending && search ? undefined : t.search.count(notes.length)}
-          onBack={home}
-          account={<AppAccount />}
-        />
-      }
-      bar={<AppBar {...(selection.bar && { instead: selection.bar })} />}
+    <PlacesPage
+      instead={selection.bar}
+      {...(search ? { search: { text: search, onClear: home } } : {})}
     >
       {query.failed && query.notes && <WallNotice onRetry={query.refetch} />}
       {query.failed && !query.notes ? (
@@ -69,6 +63,6 @@ export function SearchPage() {
           selectionOf={selection.selectionOf}
         />
       )}
-    </AppPage>
+    </PlacesPage>
   );
 }

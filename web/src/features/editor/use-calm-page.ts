@@ -34,6 +34,6 @@ export function useCalmPage() {
   return { calm, hush: useCallback(() => setCalm(true), []) };
 }
 
-/** What fades on the page's frame while calm; the keyboard's focus shows it again. */
+/** What fades on the page's frame while calm, its tools only; the keyboard's focus shows them again. */
 export const CALM_CLASSES =
-  '[&_header_p]:opacity-0 [&_header_p]:focus-within:opacity-100 [&_header_nav]:opacity-0 [&_header>div:last-child]:opacity-0 [&_header>div:last-child]:focus-within:opacity-100 [&_header>button]:opacity-0 [&_header>button]:focus-visible:opacity-100 [&_.vt-bar]:opacity-0 [&_.vt-bar]:focus-within:opacity-100';
+  '[&_header>div:last-child]:opacity-0 [&_header>div:last-child]:focus-within:opacity-100 [&_header>button]:opacity-0 [&_header>button]:focus-visible:opacity-100 [&_.vt-bar]:opacity-0 [&_.vt-bar]:focus-within:opacity-100';

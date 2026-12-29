@@ -1,5 +1,5 @@
 import type { Label } from '@ismou-workspace/notes-contracts/api';
-import { Folder, type FolderPreview, type MenuItem } from '@ismou-workspace/ui';
+import { Folder, type FolderPreview, type MenuItem, Paper } from '@ismou-workspace/ui';
 import { useMessages } from '../../translations';
 import { type NoteEntity, noteImageUrl, noteKey, shownTitle } from '../notes/note-entity';
 
@@ -24,7 +24,7 @@ export function LabelFolder({
       : {
           id,
           tint: note.data.color ?? 'peach',
-          paper: <span className="text-small">{shownTitle(note, t.notes.untitled)}</span>,
+          paper: <NotePaper title={shownTitle(note, t.notes.untitled)} note={note} />,
         };
   });
   return (
@@ -35,5 +35,24 @@ export function LabelFolder({
       actions={menu}
       onOpen={onOpen}
     />
+  );
+}
+
+/** A note's first words on a sheet: its title, then its lines (a list's items, a page's excerpt). */
+function NotePaper({ note, title }: { note: NoteEntity; title: string }) {
+  const { data } = note;
+  const lines =
+    data.kind === 'list'
+      ? data.items.map((item) => ({ key: String(item.index), text: item.text }))
+      : [{ key: 'excerpt', text: data.excerpt }];
+  return (
+    <Paper>
+      <span className="block font-medium text-ink">{title}</span>
+      {lines.map((line) => (
+        <span key={line.key} className="block">
+          {line.text}
+        </span>
+      ))}
+    </Paper>
   );
 }
