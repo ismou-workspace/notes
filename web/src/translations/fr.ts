@@ -27,9 +27,6 @@ export const fr: Translation<typeof en> = {
     sortBy: 'Trier par',
     recent: 'Les plus récentes',
     title: 'Titre',
-    rowHeight: 'Hauteur des lignes',
-    comfortable: 'Confortable',
-    compact: 'Compacte',
   },
   states: {
     notes: {

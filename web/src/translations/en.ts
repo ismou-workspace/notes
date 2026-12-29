@@ -25,9 +25,6 @@ export const en = {
     sortBy: 'Sort by',
     recent: 'Most recent',
     title: 'Title',
-    rowHeight: 'Row height',
-    comfortable: 'Comfortable',
-    compact: 'Compact',
   },
   states: {
     notes: { title: 'No notes yet', text: 'Use the + button below to create your first one.' },

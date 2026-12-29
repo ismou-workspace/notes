@@ -1,4 +1,3 @@
-import { useAppSession, useSetCompactRows } from '@ismou-workspace/app-react';
 import type { FilterTagsProps, MenuItem } from '@ismou-workspace/ui';
 import {
   ArchiveIcon,
@@ -6,7 +5,6 @@ import {
   ImageIcon,
   ListIcon,
   NoteBlankIcon,
-  RowsIcon,
   SquaresFourIcon,
   TextAaIcon,
   TrashIcon,
@@ -36,9 +34,6 @@ export function useDisplayItems() {
   const location = useNoteLocation();
   const { layout, sort } = usePreferences();
   const setDisplay = useSetDisplay();
-  const { preferences } = useAppSession();
-  const setCompact = useSetCompactRows();
-
   const names: Record<Show, string> = {
     archive: t.display.archive,
     trash: t.display.trash,
@@ -96,21 +91,6 @@ export function useDisplayItems() {
       icon: TextAaIcon,
       checked: sort === 'title',
       onSelect: () => setDisplay({ sort: 'title' }),
-    },
-    { heading: t.display.rowHeight },
-    {
-      id: 'rows:comfortable',
-      label: t.display.comfortable,
-      icon: RowsIcon,
-      checked: !preferences.compactRows,
-      onSelect: () => setCompact(false),
-    },
-    {
-      id: 'rows:compact',
-      label: t.display.compact,
-      icon: ListIcon,
-      checked: preferences.compactRows,
-      onSelect: () => setCompact(true),
     },
   ];
 
