@@ -46,6 +46,7 @@ export function LinkDialog({ editor, onClose }: { editor: Editor; onClose: () =>
       <form id={form} onSubmit={submit} noValidate>
         <Field
           label={words.field}
+          hideLabel
           placeholder="https://"
           inputMode="url"
           autoFocus

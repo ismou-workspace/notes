@@ -1,6 +1,6 @@
 import { entityKey, useAppSession } from '@ismou-workspace/app-react';
 import type { Collaborator } from '@ismou-workspace/notes-contracts/api';
-import { useLocale } from '@ismou-workspace/translations/react';
+import { useFormatLocale } from '@ismou-workspace/translations/react';
 import { useMessages } from '../../translations';
 import { changedAt, whenLabel } from '../notes/note-arrangement';
 import { isOwnNote, type NoteEntity } from '../notes/note-entity';
@@ -18,7 +18,7 @@ export interface NoteLineOptions {
 /** The line under the title: how it is saved, then who else it concerns. */
 export function useNoteLine({ note, state, peers, tasks }: NoteLineOptions): string {
   const t = useMessages();
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const { account } = useAppSession();
   const ownerName = useOwnerNames([note]);
   const { people } = useSharedNotes();

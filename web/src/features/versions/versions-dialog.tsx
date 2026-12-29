@@ -21,7 +21,7 @@ import {
   titleOf,
   withTitle,
 } from '@ismou-workspace/notes-contracts/editor';
-import { useLocale, useSharedMessages } from '@ismou-workspace/translations/react';
+import { useFormatLocale, useSharedMessages } from '@ismou-workspace/translations/react';
 import { Button, Dialog, Notice, Skeleton } from '@ismou-workspace/ui';
 import { Versions } from '@ismou-workspace/ui/editor';
 import { ApiError, fetchJson } from '@ismou-workspace/web-kit';
@@ -73,7 +73,7 @@ function VersionText({ note, content }: { note: NoteEntity; content: JSONContent
 export function VersionsDialog({ note, onClose }: { note: NoteEntity; onClose: () => void }) {
   const t = useMessages();
   const shared = useSharedMessages();
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const { account, permissions } = useAppSession();
   const { done } = useUndoable();
   const queryClient = useQueryClient();

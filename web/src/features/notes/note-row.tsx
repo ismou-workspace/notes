@@ -1,5 +1,5 @@
 import { useAppSession } from '@ismou-workspace/app-react';
-import { useLocale } from '@ismou-workspace/translations/react';
+import { useFormatLocale } from '@ismou-workspace/translations/react';
 import { AvatarStack, type MenuItem, Row, type RowPick } from '@ismou-workspace/ui';
 import { ListChecksIcon, NoteBlankIcon, PushPinIcon } from '@phosphor-icons/react';
 import { useHref } from 'react-router';
@@ -28,7 +28,7 @@ export interface NoteRowProps {
 /** A note on one line. */
 export function NoteRow({ note, from, onOpen, people, menu, selection }: NoteRowProps) {
   const t = useMessages();
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const { account } = useAppSession();
   const href = useHref(notePath(note, from));
   const { data } = note;

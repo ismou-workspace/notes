@@ -22,29 +22,6 @@
     color: var(--color-placeholder);
     pointer-events: none;
   }
-  ul[data-type="taskList"] {
-    list-style: none;
-    padding-left: 0;
-    li {
-      display: flex;
-      align-items: flex-start;
-      gap: 12px;
-      > div {
-        flex: 1;
-        min-width: 0;
-      }
-    }
-    li[data-checked="true"] > div > p {
-      color: var(--color-grey);
-      text-decoration: line-through;
-    }
-    input[type="checkbox"] {
-      width: 20px;
-      height: 20px;
-      margin-top: 4px;
-      accent-color: var(--color-ink);
-    }
-  }
   mark[data-color="coral"] {
     background: var(--color-coral-soft);
   }
@@ -86,7 +63,4 @@
     margin: 0;
     padding-left: 28px;
   }
-}
-.note-editor ul[data-type="taskList"] > .react-renderer {
-  list-style: none;
 }

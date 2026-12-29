@@ -197,6 +197,7 @@ export function NoteEditor({
           highlight: {
             current: highlightOf(editor),
             onPick: (tint) => highlight(editor, tint),
+            after: 'code',
           },
         })}
         {...(writable && !box && !list && { onInsert: () => openBlocks(editor) })}
