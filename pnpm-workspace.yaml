@@ -11,7 +11,7 @@ catalog:
   "@ismou-workspace/server-kit": ^1.2.0
   "@ismou-workspace/test-kit": ^1.2.0
   "@ismou-workspace/translations": ^1.2.0
-  "@ismou-workspace/tsconfig": ^1.2.0
+  "@ismou-workspace/tsconfig": ^1.2.1
   "@ismou-workspace/ui": ^1.2.0
   "@ismou-workspace/web-kit": ^1.2.0
   "@hocuspocus/provider": 4.10.0
