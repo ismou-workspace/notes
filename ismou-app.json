@@ -8,7 +8,7 @@
   "platform": "1.2.0",
   "runtime": 1,
   "bundle": {
-    "url": "https://github.com/ismou-workspace/ismou/releases/download/notes@1.0.4/ismou-notes-1.0.4.tar.gz",
-    "sha256": "a79392d6c3014847972401bebf00f3db65b440efcede9b2c0478347fc16dea22"
+    "url": "https://github.com/ismou-workspace/notes/releases/download/v1.0.5/ismou-notes-1.0.5.tar.gz",
+    "sha256": "82c768cb7c54bb5f3309b20270ee0a30df8e0eabb80c9ef03cb2c22765f39705"
   }
 }
