@@ -2,7 +2,7 @@
   "id": "notes",
   "name": "Notes",
   "description": "Notes, checklists and ideas, written together in real time.",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "icon": "icon.svg",
   "format": 1,
   "platform": "1.2.0",

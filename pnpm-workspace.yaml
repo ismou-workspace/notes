@@ -7,7 +7,7 @@ catalog:
   "@ismou-workspace/app-react": ^1.2.0
   "@ismou-workspace/app-server": ^1.2.0
   "@ismou-workspace/contracts": ^1.2.0
-  "@ismou-workspace/drive-contracts": ^1.0.1
+  "@ismou-workspace/drive-contracts": ^1.1.0
   "@ismou-workspace/server-kit": ^1.2.0
   "@ismou-workspace/test-kit": ^1.2.0
   "@ismou-workspace/translations": ^1.2.0
